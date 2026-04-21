@@ -64,6 +64,12 @@
             vendorHash = "sha256-p/jB18S6phMaLH2Ywg1wghKzCJQL+c1xYRfWR+wXwNU=";
           };
 
+          please_17_28_0 = mkPlease {
+            version = "17.28.0";
+            hash = "sha256-rsQpYBgQ/lh0patPxJ1Frb5XZ07IOul6IehFM2KHa+0=";
+            vendorHash = "sha256-p/jB18S6phMaLH2Ywg1wghKzCJQL+c1xYRfWR+wXwNU=";
+          };
+
           please_17_18_0 = mkPlease {
             version = "17.18.0";
             hash = "sha256-3wuxKcb8r6aN8q/CKokxqyCPnU6tRPHtNFNLnAw7tQk=";
