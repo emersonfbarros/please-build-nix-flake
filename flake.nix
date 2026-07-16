@@ -3,61 +3,64 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
   };
 
   outputs =
+    { nixpkgs, ... }:
+    let
+      supportedSystems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "x86_64-darwin"
+        "aarch64-darwin"
+      ];
+      eachSupportedSystem = nixpkgs.lib.genAttrs supportedSystems;
+    in
     {
-      self,
-      nixpkgs,
-      flake-utils,
-    }:
-    flake-utils.lib.eachDefaultSystem (
-      system:
-      let
-        pkgs = nixpkgs.legacyPackages.${system};
+      packages = eachSupportedSystem (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
 
-        mkPlease =
-          {
-            version,
-            hash,
-            vendorHash,
-          }:
-          pkgs.buildGoModule {
-            pname = "please";
-            inherit version vendorHash;
+          mkPlease =
+            {
+              version,
+              hash,
+              vendorHash,
+            }:
+            pkgs.buildGoModule {
+              pname = "please";
+              inherit version vendorHash;
 
-            src = pkgs.fetchFromGitHub {
-              owner = "thought-machine";
-              repo = "please";
-              rev = "v${version}";
-              inherit hash;
+              src = pkgs.fetchFromGitHub {
+                owner = "thought-machine";
+                repo = "please";
+                rev = "v${version}";
+                inherit hash;
+              };
+
+              subPackages = [ "src" ];
+
+              ldflags = [
+                "-s"
+                "-w"
+                "-X github.com/thought-machine/please/src/version.PleaseVersion=${version}"
+              ];
+
+              postInstall = ''
+                mv $out/bin/src $out/bin/plz
+              '';
+
+              meta = {
+                mainProgram = "plz";
+                description = "High-performance extensible build system";
+                homepage = "https://please.build";
+              };
+
+              doCheck = false;
             };
-
-            subPackages = [ "src" ];
-
-            ldflags = [
-              "-s"
-              "-w"
-              "-X github.com/thought-machine/please/src/version.PleaseVersion=${version}"
-            ];
-
-            postInstall = ''
-              mv $out/bin/src $out/bin/plz
-            '';
-
-            meta = {
-              mainProgram = "plz";
-              description = "High-performance extensible build system";
-              homepage = "https://please.build";
-            };
-
-            doCheck = false;
-          };
-      in
-      {
-        packages = rec {
-
+        in
+        rec {
           please_17_29_1 = mkPlease {
             version = "17.29.1";
             hash = "sha256-R/hdw4FWUKu/y6labpYB+qhH3aDevWiALOH/aCqakZA=";
@@ -77,7 +80,7 @@
           };
 
           default = please_17_29_1;
-        };
-      }
-    );
+        }
+      );
+    };
 }
